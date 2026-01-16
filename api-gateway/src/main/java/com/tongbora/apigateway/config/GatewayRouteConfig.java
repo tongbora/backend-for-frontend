@@ -1,5 +1,6 @@
 package com.tongbora.apigateway.config;
 
+import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -11,24 +12,51 @@ public class GatewayRouteConfig {
     @Bean
     public RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
+                // Next.js Frontend Routes
+                .route("nextjs-home", r -> r
+                        .path("/")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("http://localhost:3000"))
 
-                // Product Service
+                .route("nextjs-static", r -> r
+                        .path("/favicon.ico", "/public/**", "/_next/**", "/static/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("http://localhost:3000"))
+
+                // Product Service (via Eureka with TokenRelay)
                 .route("product-service", r -> r
                         .path("/api/v1/products/**")
-//                        .uri("http://localhost:8081")
+                        .filters(f -> f
+                                .tokenRelay()
+                                .removeRequestHeader("Cookie"))
                         .uri("lb://PRODUCT-SERVICE")
-
                 )
 
-                // User Service
+                // User Service (with TokenRelay)
                 .route("user-service", r -> r
                         .path("/api/users/**")
-                        .uri("http://localhost:8082")
-                )
+                        .filters(f -> f
+                                .tokenRelay()
+                                .removeRequestHeader("Cookie"))
+                        .uri("http://localhost:8082"))
+
+                .route("nextjs-fallback", r -> r
+                        .path("/**")
+                        .filters(f -> f.preserveHostHeader())
+                        .uri("http://localhost:3000"))
 
                 .build();
     }
+    @Bean
+    public GlobalFilter removeCookiesFilter() {
+        return (exchange, chain) -> {
+            exchange.getRequest()
+                    .mutate()
+                    .headers(headers -> headers.remove("Cookie"))
+                    .build();
+            return chain.filter(exchange);
+        };
+    }
+
+
 }
-
-
-

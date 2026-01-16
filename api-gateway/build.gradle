@@ -36,8 +36,8 @@ dependencies {
 //    // TokenRelay
 //    implementation 'org.springframework.cloud:spring-cloud-starter-oauth2'
 
-    // OAuth2 Client (REQUIRED for BFF)
-//    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+//     OAuth2 Client (REQUIRED for BFF)
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
 
     // Actuator
