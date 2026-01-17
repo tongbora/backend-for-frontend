@@ -10,6 +10,14 @@ const nextConfig = {
         source: '/api/:path*',
         destination: 'http://localhost:8080/api/:path*', // Proxy to Gateway
       },
+      {
+        source: '/oauth2/:path*',
+        destination: 'http://localhost:8080/oauth2/:path*', // Proxy OAuth2 endpoints
+      },
+      {
+        source: '/logout',
+        destination: 'http://localhost:8080/logout', // Proxy logout endpoint
+      },
     ];
   },
   

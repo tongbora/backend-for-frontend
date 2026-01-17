@@ -26,34 +26,26 @@ dependencies {
     // Spring Cloud Gateway (Reactive)
     implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
 
-    // Security
+// Security
     implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 
-//    //  OAuth2 Client (REQUIRED for BFF)
-//    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
-//
-//    // TokenRelay
-//    implementation 'org.springframework.cloud:spring-cloud-starter-oauth2'
-
-//     OAuth2 Client (REQUIRED for BFF)
+// OAuth2 Client (REQUIRED for BFF + TokenRelay)
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
-
-    // Actuator
+// Actuator
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-    // Eureka Client
+// Eureka Client
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-//    implementation 'org.springframework.boot:spring-boot-starter-web'
 
-
-    // Lombok
+// Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 
+// Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
+
 }
 
 dependencyManagement {

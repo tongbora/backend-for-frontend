@@ -168,42 +168,20 @@ public class AuthServerSecurity {
         return new InMemoryRegisteredClientRepository(oidcClient);
     }
 
-
+    // Custom Token
 //    @Bean
-//    public JWKSource<SecurityContext> jwkSource() {
-//        KeyPair keyPair = generateRsaKey();
-//        RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
-//        RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
-//        RSAKey rsaKey = new RSAKey.Builder(publicKey)
-//                .privateKey(privateKey)
-//                .keyID(UUID.randomUUID().toString())
-//                .build();
-//        JWKSet jwkSet = new JWKSet(rsaKey);
-//        return new ImmutableJWKSet<>(jwkSet);
+//    public OAuth2TokenCustomizer<JwtEncodingContext> tokenCustomizer() {
+//        return context -> {
+//            if (context.getPrincipal() instanceof User) {
+//                User user = (User) context.getPrincipal();
+//                context.getClaims().claim("preferred_username", user.getUsername());
+//                context.getClaims().claim("email", user.getEmail());
+//            }
+//        };
 //    }
 
-//    private static KeyPair generateRsaKey() {
-//        KeyPair keyPair;
-//        try {
-//            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-//            keyPairGenerator.initialize(2048);
-//            keyPair = keyPairGenerator.generateKeyPair();
-//        }
-//        catch (Exception ex) {
-//            throw new IllegalStateException(ex);
-//        }
-//        return keyPair;
-//    }
-//
-//    @Bean
-//    public JwtDecoder jwtDecoder(JWKSource<SecurityContext> jwkSource) {
-//        return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
-//    }
 
-//    @Bean
-//    public AuthorizationServerSettings authorizationServerSettings() {
-//        return AuthorizationServerSettings.builder().build();
-//    }
+
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
@@ -211,44 +189,6 @@ public class AuthServerSecurity {
         authProvider.setPasswordEncoder(passwordEncoder);
         return authProvider;
     }
-
-//    @Bean
-//    public OAuth2TokenCustomizer<JwtEncodingContext> jwtCustomizer(UserRepository userRepository) {
-//        return context -> {
-//            if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())
-//                    || "id_token".equals(context.getTokenType().getValue())) { // adjust for your Spring version
-//                var principal = context.getPrincipal();
-//                String username = principal.getName();
-//                if (username == null) return;
-//
-//                User user = userRepository.findByUsername(username).orElseThrow(
-//                        () -> new UsernameNotFoundException("User not found")
-//                );
-//
-//                context.getClaims().claims(claims -> {
-//                    claims.put("email", user.getEmail());
-//                    claims.put("family_name", user.getFamilyName());
-//                    claims.put("given_name", user.getGivenName());
-//                    claims.put("uuid", user.getUuid());
-//                    claims.put("username", user.getUsername());
-//                    claims.put("roles", user.getRoles().stream().map(Role::getRole).collect(Collectors.toList()));
-//                });
-//            }
-//        };
-//    }
-
-//    @Bean
-//    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-//        Converter<Jwt, Collection<GrantedAuthority>> jwtCollectionConverter = jwt -> {
-//            Map<String, Collection<String>> realmAccess = jwt.getClaim("realm_access");
-//            Collection<String> roles = realmAccess.get("roles");
-//
-//            return roles.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());
-//        };
-//        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-//        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtCollectionConverter);
-//        return jwtAuthenticationConverter;
-//    }
 
 
 }

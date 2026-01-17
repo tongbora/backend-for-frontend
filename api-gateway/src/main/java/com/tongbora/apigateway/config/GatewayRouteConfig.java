@@ -1,10 +1,12 @@
 package com.tongbora.apigateway.config;
 
+import com.google.common.net.HttpHeaders;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import reactor.core.publisher.Mono;
 
 @Configuration
 public class GatewayRouteConfig {
@@ -28,7 +30,14 @@ public class GatewayRouteConfig {
                         .path("/api/v1/products/**")
                         .filters(f -> f
                                 .tokenRelay()
-                                .removeRequestHeader("Cookie"))
+                                .modifyRequestBody(String.class, String.class, (exchange, body) -> {
+                                    exchange.getRequest().getHeaders()
+                                            .getOrEmpty(HttpHeaders.AUTHORIZATION)
+                                            .forEach(h -> System.out.println("Authorization = " + h));
+                                    return Mono.just("modified body");
+                                })
+                        )
+
                         .uri("lb://PRODUCT-SERVICE")
                 )
 

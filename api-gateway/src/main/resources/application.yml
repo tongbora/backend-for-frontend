@@ -26,39 +26,12 @@ spring:
             token-uri: http://localhost:9000/oauth2/token
             user-info-uri: http://localhost:9000/userinfo
             jwk-set-uri: http://localhost:9000/oauth2/jwks
-#
-#  # Cloud Gateway Routes
-#  cloud:
-#    gateway:
-#      routes:
-#        # Route to Next.js Frontend
-#        - id: nextjs-frontend
-#          uri: http://localhost:3000
-#          predicates:
-#            - Path=/, /favicon.ico, /public/**, /_next/**, /static/**
-#          filters:
-#            - PreserveHostHeader
-#
-#        # Route to Product Service (no security, relies on Gateway)
-#        - id: product-service
-#          uri: lb://PRODUCT-SERVICE
-#          predicates:
-#            - Path=/api/v1/products/**
-#          filters:
-#            - TokenRelay=
-#            - RemoveRequestHeader=Cookie
-#
-#        # Route to User Service (has security, validates JWT)
-#        - id: user-service
-#          uri: lb://USER-SERVICE
-#          predicates:
-#            - Path=/api/users/**
-#          filters:
-#            - TokenRelay=
-#            - RemoveRequestHeader=Cookie
-#
-#      default-filters:
-#        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+logging:
+  level:
+    org.springframework.security.oauth2.client: DEBUG
+    org.springframework.cloud.gateway.filter.factory.TokenRelayGatewayFilterFactory: DEBUG
+
 
 eureka:
   client:

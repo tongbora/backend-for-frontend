@@ -9,6 +9,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Product {
     String id;
+    String uuid;
     String productName;
     String productDescription;
     double price;

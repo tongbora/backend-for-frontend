@@ -1,35 +1,39 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 
 interface Product {
-  id: string | number;
+  uuid: string | number;
   name: string;
-  price?: number;
+  price?: number; 
   description?: string;
 }
 
 export default function ProductsPage() {
+  const { user, loading: authLoading } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    // Call through Gateway - Gateway adds token automatically via TokenRelay
+    // Only fetch products if user is authenticated
+    if (authLoading) return;
+    
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+
+    // Fetch products
     fetch('/api/v1/products', {
-      credentials: 'include', // Important: Include cookies for session
+      credentials: 'include',
     })
       .then(res => {
-        if (res.status === 401) {
-          setIsAuthenticated(false);
-          setLoading(false);
-          return null;
-        }
         if (!res.ok) {
-          throw new Error('Network response was not ok');
+          throw new Error('Failed to fetch products');
         }
-        setIsAuthenticated(true);
         return res.json();
       })
       .then(data => {
@@ -39,20 +43,13 @@ export default function ProductsPage() {
         setLoading(false);
       })
       .catch(err => {
+        console.error('Error:', err);
         setError(err.message);
         setLoading(false);
       });
-  }, []);
+  }, [user, authLoading]);
 
-  const handleLogin = () => {
-    window.location.href = '/oauth2/authorization/gateway-client';
-  };
-
-  const handleLogout = () => {
-    window.location.href = 'http://localhost:8080/logout';
-  };
-
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="text-center">
@@ -81,9 +78,10 @@ export default function ProductsPage() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
+        <Navbar />
         <div className="container mx-auto px-4 py-16">
           <div className="max-w-2xl mx-auto text-center">
             <div className="bg-white rounded-2xl shadow-2xl p-12">
@@ -93,7 +91,7 @@ export default function ProductsPage() {
                 Please log in to view our amazing products
               </p>
               <button
-                onClick={handleLogin}
+                onClick={() => window.location.href = '/oauth2/authorization/gateway-client'}
                 className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-bold py-4 px-8 rounded-xl text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-200"
               >
                 🚀 Login with OAuth2
@@ -107,26 +105,7 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-      {/* Header */}
-      <header className="bg-white shadow-md sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-3">
-              <div className="text-3xl">🛒</div>
-              <h1 className="text-2xl font-bold text-gray-800">Product Store</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-600 font-medium">✅ Logged In</span>
-              <button
-                onClick={handleLogout}
-                className="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
@@ -144,7 +123,7 @@ export default function ProductsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {products.map((product) => (
               <div
-                key={product.id}
+                key={product.uuid}
                 className="bg-white rounded-xl shadow-lg hover:shadow-2xl transform hover:-translate-y-2 transition duration-300 overflow-hidden"
               >
                 <div className="h-48 bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-6xl">
